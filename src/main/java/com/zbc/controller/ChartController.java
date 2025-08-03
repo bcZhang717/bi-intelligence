@@ -1,0 +1,53 @@
+package com.zbc.controller;
+
+import cn.hutool.core.util.ObjUtil;
+import cn.hutool.core.util.StrUtil;
+import com.zbc.enums.ErrorCodeEnum;
+import com.zbc.model.chart.request.GenerateChartRequest;
+import com.zbc.model.common.Result;
+import com.zbc.service.ChartService;
+import com.zbc.utils.ExcelUtils;
+import com.zbc.utils.ThrowUtils;
+import io.swagger.annotations.Api;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
+import javax.servlet.http.HttpServletRequest;
+
+@RestController
+@RequestMapping("/chart")
+@RequiredArgsConstructor
+@Api(tags = "图表接口")
+public class ChartController {
+    private final ChartService chartService;
+
+    /**
+     * 图表分析
+     *
+     * @param file         excel 文件
+     * @param chartRequest 分析请求参数
+     * @param request      登录用户信息
+     * @return 生成的图表数据
+     */
+    @PostMapping("/generate")
+    public Result<String> generateChart(@RequestPart("file") MultipartFile file, GenerateChartRequest chartRequest, HttpServletRequest request) {
+        // 1. 参数校验
+        String chartName = chartRequest.getName();
+        ThrowUtils.throwIf(StrUtil.isNotBlank(chartName) && chartName.length() > 100, ErrorCodeEnum.PARAMS_ERROR, "名称过长");
+        ThrowUtils.throwIf(StrUtil.isBlank(chartRequest.getGoal()), ErrorCodeEnum.PARAMS_ERROR, "请输入分析目标");
+        ThrowUtils.throwIf(ObjUtil.isNull(file), ErrorCodeEnum.PARAMS_ERROR, "请上传文件");
+        // 用户输入
+        StringBuilder userInput = new StringBuilder();
+        userInput.append("你是一个数据分析师，接下来我会给你我的分析目标和原始数据，请告诉我分析结论。").append("\n");
+        userInput.append("分析目标：").append(chartRequest.getGoal()).append("\n");
+
+        // 压缩后的数据（把multipartFile传进来，其他的东西先注释）
+        String result = ExcelUtils.excelToCsv(file);
+        userInput.append("数据：").append(result).append("\n");
+        return Result.success(userInput.toString());
+    }
+}

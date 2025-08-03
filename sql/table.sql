@@ -2,7 +2,6 @@
 create table user
 (
     id            bigint auto_increment primary key comment 'id',
-
     user_account  varchar(256)                           not null comment '账号',
     user_password varchar(512)                           not null comment '密码',
     username      varchar(256)                           null comment '用户名',
