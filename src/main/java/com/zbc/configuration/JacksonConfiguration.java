@@ -13,7 +13,7 @@ public class JacksonConfiguration {
     @Bean
     public Jackson2ObjectMapperBuilderCustomizer jackson2ObjectMapperBuilderCustomizer() {
         return builder -> {
-            builder.serializerByType(Long.class, ToStringSerializer.instance) // 把 Long 类型序列化为 String(默认实现了, 也可以从配置文件开启)
+            builder.serializerByType(Long.class, ToStringSerializer.instance) // 把 Long 类型序列化为 String
                     .deserializerByType(Long.class, new StringToLongDeserializer()) // 把 String 类型反序列化为 Long
                     .deserializerByType(Long.TYPE, new StringToLongDeserializer()); // 把 String 类型反序列化为 long
         };

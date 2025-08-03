@@ -63,7 +63,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         User user = new User();
         user.setUserAccount(userAccount);
         user.setUserPassword(encryptPassword);
-        user.setUsername(String.valueOf(RandomUtil.randomChinese()));
+        user.setUsername("用户_" + RandomUtil.randomNumbers(4));
         user.setUserAvatar("https://img.shetu66.com/2023/04/25/1682391068745168.png");
         user.setUserRole(UserRoleEnum.USER.getValue());
         boolean result = this.save(user);

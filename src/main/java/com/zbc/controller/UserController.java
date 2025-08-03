@@ -135,7 +135,7 @@ public class UserController {
      * @param id 用户 id
      * @return UserVO
      */
-    @ApiOperation(value = "根据 id 查询用户 (user))")
+    @ApiOperation(value = "根据 id 查询用户 (user)")
     @GetMapping("/get/vo")
     public Result<UserVO> getUserVOById(@RequestParam("id") Long id) {
         if (id <= 0) {

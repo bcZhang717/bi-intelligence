@@ -7,6 +7,7 @@ import com.zbc.exception.BusinessException;
 import com.zbc.model.entity.User;
 import com.zbc.service.UserService;
 import org.aspectj.lang.ProceedingJoinPoint;
+import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
@@ -31,6 +32,7 @@ public class Authentication {
      * @param permission 权限注解
      * @return 切面结果
      */
+    @Around("@annotation(permission)")
     public Object authentication(ProceedingJoinPoint joinPoint, Permission permission) throws Throwable {
         // 1. 获取 HttpServletRequest
         HttpServletRequest request = ((ServletRequestAttributes) (RequestContextHolder.currentRequestAttributes())).getRequest();
