@@ -1,0 +1,16 @@
+package com.zbc;
+
+import org.mybatis.spring.annotation.MapperScan;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.EnableAspectJAutoProxy;
+
+@SpringBootApplication
+@EnableAspectJAutoProxy(exposeProxy = true)
+@MapperScan("com.zbc.mapper")
+public class BiIntelligenceApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(BiIntelligenceApplication.class, args);
+    }
+}
