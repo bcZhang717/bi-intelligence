@@ -1,15 +1,16 @@
 package com.zbc.utils;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.StrUtil;
-import com.alibaba.excel.EasyExcel;
-import com.alibaba.excel.support.ExcelTypeEnum;
-import com.baomidou.mybatisplus.core.toolkit.ObjectUtils;
+import cn.hutool.core.io.IoUtil;
+import cn.hutool.core.text.csv.CsvWriter;
+import cn.hutool.core.util.ObjUtil;
+import cn.idev.excel.FastExcel;
+import cn.idev.excel.support.ExcelTypeEnum;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.util.LinkedHashMap;
+import java.io.StringWriter;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -26,34 +27,35 @@ public class ExcelUtils {
      * @param multipartFile excel 文件
      * @return csv 文件
      */
-        public static String excelToCsv(MultipartFile multipartFile) {
-            // 读取数据
-            List<Map<Integer, String>> list = null;
-            try {
-                list = EasyExcel.read(multipartFile.getInputStream())
-                        .excelType(ExcelTypeEnum.XLSX)
-                        .sheet()
-                        .headRowNumber(0)
-                        .doReadSync();
-            } catch (IOException e) {
-                log.error("表格处理错误", e);
-            }
-            if (CollUtil.isEmpty(list)) {
-                return "";
-            }
-            // 转换为 csv
-            StringBuilder stringBuilder = new StringBuilder();
-            // 读取表头
-            LinkedHashMap<Integer, String> headerMap = (LinkedHashMap) list.get(0);
-            List<String> headerList = headerMap.values().stream().filter(ObjectUtils::isNotEmpty).collect(Collectors.toList());
-            stringBuilder.append(StrUtil.join(",", headerList)).append("\n");
-            // 读取数据
-            for (int i = 1; i < list.size(); i++) {
-                LinkedHashMap<Integer, String> dataMap = (LinkedHashMap) list.get(i);
-                List<String> dataList = dataMap.values().stream().filter(ObjectUtils::isNotEmpty).collect(Collectors.toList());
-                stringBuilder.append(StrUtil.join(",", dataList)).append("\n");
-            }
-            return stringBuilder.toString();
+    public static String excelToCsv(MultipartFile multipartFile) {
+        // 1. 从用户上传文件读取数据
+        List<Map<Integer, String>> list = null;
+        try {
+            list = FastExcel.read(multipartFile.getInputStream())
+                    .excelType(ExcelTypeEnum.XLSX) // 上传文件的类型
+                    .sheet() // 默认读取第一个 sheet
+                    .headRowNumber(0) // 设置表头所在的行号
+                    .doReadSync(); // 同步读取
+        } catch (IOException e) {
+            log.error("excel 转 csv 失败");
         }
+        if (CollUtil.isEmpty(list)) {
+            return "";
+        }
+        StringWriter stringWriter = new StringWriter(); // 写入内存
+        CsvWriter writer = new CsvWriter(stringWriter);
+        try {
+            List<List<String>> csvRows = list.stream()
+                    .map(everyMap -> everyMap.values()
+                            .stream()
+                            .map(value -> ObjUtil.isNull(value) ? "" : value)
+                            .collect(Collectors.toList()))
+                    .collect(Collectors.toList());
+            writer.write(csvRows);
+        } finally {
+            IoUtil.close(writer);
+        }
+        return stringWriter.toString();
+    }
 
 }

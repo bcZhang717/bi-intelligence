@@ -45,7 +45,7 @@ public class ChartController {
         userInput.append("你是一个数据分析师，接下来我会给你我的分析目标和原始数据，请告诉我分析结论。").append("\n");
         userInput.append("分析目标：").append(chartRequest.getGoal()).append("\n");
 
-        // 压缩后的数据（把multipartFile传进来，其他的东西先注释）
+        // 压缩后的数据(把 multipartFile 传进来, 其他的东西先注释)
         String result = ExcelUtils.excelToCsv(file);
         userInput.append("数据：").append(result).append("\n");
         return Result.success(userInput.toString());
