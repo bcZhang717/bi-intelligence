@@ -5,7 +5,9 @@ import cn.hutool.core.util.StrUtil;
 import com.zbc.enums.ErrorCodeEnum;
 import com.zbc.model.chart.request.GenerateChartRequest;
 import com.zbc.model.common.Result;
+import com.zbc.model.response.GenerateResponse;
 import com.zbc.service.ChartService;
+import com.zbc.service.UserService;
 import com.zbc.utils.ExcelUtils;
 import com.zbc.utils.ThrowUtils;
 import io.swagger.annotations.Api;
@@ -24,6 +26,7 @@ import javax.servlet.http.HttpServletRequest;
 @Api(tags = "图表接口")
 public class ChartController {
     private final ChartService chartService;
+    private final UserService userService;
 
     /**
      * 图表分析
@@ -34,7 +37,7 @@ public class ChartController {
      * @return 生成的图表数据
      */
     @PostMapping("/generate")
-    public Result<String> generateChart(@RequestPart("file") MultipartFile file, GenerateChartRequest chartRequest, HttpServletRequest request) {
+    public Result<GenerateResponse> generateChart(@RequestPart("file") MultipartFile file, GenerateChartRequest chartRequest, HttpServletRequest request) {
         // 1. 参数校验
         String chartName = chartRequest.getName();
         ThrowUtils.throwIf(StrUtil.isNotBlank(chartName) && chartName.length() > 100, ErrorCodeEnum.PARAMS_ERROR, "名称过长");
@@ -48,6 +51,7 @@ public class ChartController {
         // 压缩后的数据(把 multipartFile 传进来, 其他的东西先注释)
         String result = ExcelUtils.excelToCsv(file);
         userInput.append("数据：").append(result).append("\n");
-        return Result.success(userInput.toString());
+
+        return Result.success();
     }
 }
