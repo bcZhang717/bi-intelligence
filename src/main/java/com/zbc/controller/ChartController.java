@@ -2,9 +2,12 @@ package com.zbc.controller;
 
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zbc.enums.ErrorCodeEnum;
 import com.zbc.exception.BusinessException;
 import com.zbc.manager.AIManager;
+import com.zbc.model.chart.request.ChartQueryRequest;
 import com.zbc.model.chart.request.GenerateChartRequest;
 import com.zbc.model.common.Result;
 import com.zbc.model.entity.Chart;
@@ -16,10 +19,7 @@ import com.zbc.utils.ExcelUtils;
 import com.zbc.utils.ThrowUtils;
 import io.swagger.annotations.Api;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestPart;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletRequest;
@@ -87,4 +87,22 @@ public class ChartController {
         response.setGenerateResult(generateResult);
         return Result.success(response);
     }
+
+    /**
+     * 获取用户所有图表
+     *
+     * @param chartQueryRequest 查询参数
+     * @param request           登录用户信息
+     * @return 用户所有图表
+     */
+    @PostMapping("/my/list/page")
+    public Result<Page<Chart>> listMyChartPage(@RequestBody ChartQueryRequest chartQueryRequest, HttpServletRequest request) {
+        ThrowUtils.throwIf(ObjUtil.isNull(chartQueryRequest), ErrorCodeEnum.PARAMS_ERROR);
+        User loginUser = userService.getLoginUser(request);
+        chartQueryRequest.setUserId(loginUser.getId());
+        QueryWrapper<Chart> queryWrapper = chartService.getQueryWrapper(chartQueryRequest);
+        Page<Chart> chartPage = chartService.page(new Page<>(chartQueryRequest.getCurrent(), chartQueryRequest.getPageSize()), queryWrapper);
+        return Result.success(chartPage);
+    }
+    // TODO: 配置分页参数
 }
