@@ -15,7 +15,12 @@ spring:
     url: ${intelligence.datasource.url}
     username: ${intelligence.datasource.username}
     password: ${intelligence.datasource.password}
-
+  redis:
+    host: ${intelligence.redis.host}
+    port: ${intelligence.redis.port}
+    password: ${intelligence.redis.password}
+    timeout: 10000
+    database: 0
 mybatis-plus:
   configuration:
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl # 仅在开发环境开启日志
