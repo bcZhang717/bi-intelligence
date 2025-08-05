@@ -2,6 +2,9 @@ server:
   port: 8222
   servlet:
     context-path: /api
+    session:
+      cookie:
+        max-age: 604800
 spring:
   application:
     name: bi-intelligence
@@ -10,6 +13,9 @@ spring:
   servlet:
     multipart:
       max-file-size: 10MB
+  session:
+    store-type: redis
+    timeout: 604800
   datasource:
     driver-class-name: ${intelligence.datasource.driver-class-name}
     url: ${intelligence.datasource.url}
