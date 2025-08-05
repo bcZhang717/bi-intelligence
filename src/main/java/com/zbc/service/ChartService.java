@@ -31,4 +31,14 @@ public interface ChartService extends IService<Chart> {
      */
     GenerateResponse generateChart(MultipartFile file, GenerateChartRequest chartRequest, HttpServletRequest request);
 
+    /**
+     * AI 生成图表(线程池异步)
+     *
+     * @param file         excel
+     * @param chartRequest 生成参数
+     * @param request      获取当前登录用户
+     * @return 生成的图表信息
+     */
+    GenerateResponse generateChartAsync(MultipartFile file, GenerateChartRequest chartRequest, HttpServletRequest request);
+
 }

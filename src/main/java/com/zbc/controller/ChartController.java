@@ -29,7 +29,7 @@ public class ChartController {
     private final UserService userService;
 
     /**
-     * 图表分析
+     * 图表分析(同步)
      *
      * @param file         excel 文件
      * @param chartRequest 分析请求参数
@@ -39,6 +39,20 @@ public class ChartController {
     @PostMapping("/generate")
     public Result<GenerateResponse> generateChart(@RequestPart("file") MultipartFile file, GenerateChartRequest chartRequest, HttpServletRequest request) {
         GenerateResponse response = chartService.generateChart(file, chartRequest, request);
+        return Result.success(response);
+    }
+
+    /**
+     * 图表分析(线程池异步)
+     *
+     * @param file         excel 文件
+     * @param chartRequest 分析请求参数
+     * @param request      登录用户信息
+     * @return 生成的图表数据
+     */
+    @PostMapping("/generate/async")
+    public Result<GenerateResponse> generateChartAsync(@RequestPart("file") MultipartFile file, GenerateChartRequest chartRequest, HttpServletRequest request) {
+        GenerateResponse response = chartService.generateChartAsync(file, chartRequest, request);
         return Result.success(response);
     }
 
